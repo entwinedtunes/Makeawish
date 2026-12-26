@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      font-family: 'Lora', serif;
+      background-color: #2f55a4;
+      overflow: hidden; /* Dikunci dulu sebelum gembok diklik */
+      scroll-behavior: smooth;
+    }
+
+    body.unlocked {
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+    }
+
+    /* Container untuk setiap slide/halaman */
+    .slide {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh; /* Agar pas di mobile browser */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      scroll-snap-align: start;
+    }
+
+    /* --- SLIDE 1 & 2 (Intro & Lock) --- */
+    #intro-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 100;
+      background-color: #2e54b5;
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.9s;
+    }
+
+    #intro-container.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: opacity 0.5s ease;
+    }
+
+    #slide2-img {
+      opacity: 0;
+    }
+
+    /* Tombol Gembok dengan efek Glow & Fade */
+    .lock-hitbox {
+      position: absolute;
+      top: 53%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(70px, 12vw, 110px);
+      height: clamp(70px, 12vw, 110px);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      background: radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 70%);
+      animation: glowFade 2s infinite ease-in-out;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .lock-hitbox::after {
+      content: '';
+      position: absolute;
+      width: 75%;
+      height: 75%;
+      border-radius: 50%;
+      box-shadow: 0 0 25px 10px rgba(255, 255, 255, 0.75), 0 0 50px 20px rgba(255, 255, 255, 0.35);
+      animation: pulseRing 2s infinite ease-in-out;
+    }
+
+    @keyframes glowFade {
+      0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.92); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.2; transform: scale(0.9); }
+      50% { opacity: 0.9; transform: scale(1.1); }
+    }
+
+    /* Animasi Swirl/Ribbon (1. Filled -> 2. Lineart only -> 3. Filled) */
+    .swirl-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+    }
+
+    .swirl-overlay.active {
+      opacity: 1;
+    }
+
+    .swirl-path {
+      fill: transparent;
+      stroke: #ffffff;
+      stroke-width: 0;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Trigger animasi 3 tahap */
+    .swirl-overlay.phase-1 .swirl-path {
+      /* 1. Filled */
+      fill: rgba(255, 255, 255, 0.95);
+      stroke: #ffffff;
+      stroke-width: 2;
+      animation: swirlFillIn 0.7s ease forwards;
+    }
+
+    .swirl-overlay.phase-2 .swirl-path {
+      /* 2. Lineart only */
+      fill: transparent;
+      stroke: #ffffff;
+      stroke-width: 3;
+      stroke-dasharray: 1500;
+      stroke-dashoffset: 1500;
+      animation: swirlLineOnly 0.9s ease forwards;
+    }
+
+    .swirl-overlay.phase-3 .swirl-path {
+      /* 3. Filled */
+      fill: #ffffff;
+      stroke: #ffffff;
+      stroke-width: 2;
+      animation: swirlFinalFill 0.8s ease forwards;
+    }
+
+    @keyframes swirlFillIn {
+      0% { opacity: 0; transform: scale(0.85); transform-origin: center; }
+      50% { opacity: 1; transform: scale(1.02); transform-origin: center; }
+      100% { opacity: 0; transform: scale(1); transform-origin: center; }
+    }
+
+    @keyframes swirlLineOnly {
+      0% { stroke-dashoffset: 1500; opacity: 1; }
+      70% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+
+    @keyframes swirlFinalFill {
+      0% { opacity: 0; transform: scale(0.95); transform-origin: center; }
+      60% { opacity: 1; transform: scale(1.03); transform-origin: center; }
+      100% { opacity: 1; transform: scale(1); transform-origin: center; }
+    }
+
+    /* --- SLIDE 3 & 4 (About Me) --- */
+    .about-slide {
+      background-color: #4d884f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .about-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Panel hijau untuk animasi teks timbul */
+    .text-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 34%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(76, 134, 78, 0.96) 0%, rgba(65, 118, 67, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(20px, 4vw, 55px);
+      color: #ffffff;
+      z-index: 3;
+    }
+
+    .about-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 6vw, 5.2rem);
+      line-height: 0.85;
+      text-align: center;
+      margin-bottom: clamp(18px, 3vw, 35px);
+      font-weight: 400;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .pronouns {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-align: center;
+      margin-bottom: clamp(12px, 2vw, 22px);
+    }
+
+    .bio-text {
+      font-family: 'Lora', serif;
+      font-size: clamp(0.88rem, 1.4vw, 1.18rem);
+      line-height: 1.55;
+      margin-bottom: clamp(14px, 2.2vw, 24px);
+    }
+
+    /* Animasi timbul perlahan (tidak terlalu cepat/lambat) */
+    .pop-item {
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .about-slide.is-visible .pop-item {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .delay-1 { transition-delay: 0.2s; }
+    .delay-2 { transition-delay: 0.48s; }
+    .delay-3 { transition-delay: 0.76s; }
+    .delay-4 { transition-delay: 1.04s; }
+
+    /* Simbol ">" untuk pindah halaman */
+    .next-btn {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 36px);
+      right: clamp(18px, 3.5vw, 36px);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      font-size: 1.5rem;
+      font-family: 'Playfair Display', serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s ease;
+      animation: nudgeRight 2s infinite ease-in-out;
+    }
+
+    .next-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.08);
+    }
+
+    @keyframes nudgeRight {
+      0%, 100% { transform: translateX(0); opacity: 0.75; }
+      50% { transform: translateX(5px); opacity: 1; }
+    }
+
+    /* Responsif untuk Mobile */
+    @media (max-width: 768px) {
+      .text-panel {
+        width: 100%;
+        height: 46%;
+        top: auto;
+        bottom: 0;
+        background: linear-gradient(to top, rgba(65, 118, 67, 0.98) 70%, rgba(76, 134, 78, 0.88) 100%);
+        padding: 20px 26px 32px;
+        text-align: center;
+      }
+
+      .about-title {
+        font-size: 2.8rem;
+        margin-bottom: 12px;
+      }
+
+      .about-bg {
+        object-position: 30% center;
+      }
+
+      .next-btn {
+        bottom: 16px;
+        right: 16px;
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1 & 2: Lock & Swirl Animation -->
+  <div id="intro-container">
+    <img src="slide1.png" alt="Slide 1 Lock" class="bg-image" id="slide1-img" />
+    <img src="slide2.png" alt="Slide 2 Swirl" class="bg-image" id="slide2-img" />
+
+    <!-- SVG Ribbon / Swirl Animation (3 tahap: Filled -> Lineart -> Filled) -->
+    <svg class="swirl-overlay" id="swirl-svg" viewBox="0 0 1000 667" preserveAspectRatio="xMidYMid slice">
+      <!-- Kiri -->
+      <path class="swirl-path" d="M 355 215 C 330 140, 260 65, 195 110 C 130 155, 145 270, 225 275 C 290 280, 315 215, 270 175 C 225 135, 175 185, 200 245 C 225 305, 165 360, 155 430" />
+      <!-- Kanan -->
+      <path class="swirl-path" d="M 645 215 C 670 140, 740 65, 805 110 C 870 155, 855 270, 775 275 C 710 280, 685 215, 730 175 C 775 135, 825 185, 800 245 C 775 305, 835 360, 845 430" />
+      <!-- Atas Pita -->
+      <path class="swirl-path" d="M 465 95 C 430 60, 445 20, 495 55 C 520 75, 500 105, 500 105 C 500 105, 480 75, 505 55 C 555 20, 570 60, 535 95" />
+    </svg>
+
+    <!-- Area Klik Gembok -->
+    <div class="lock-hitbox" id="lock-btn" role="button" aria-label="Click to unlock"></div>
+  </div>
+
+  <!-- SLIDE 3: About Me (Page 1) -->
+  <section class="slide about-slide" id="page3">
+    <div class="card-frame">
+      <img src="slide3.png" alt="About Me Page 1" class="about-bg" />
+      <div class="text-panel">
+        <h1 class="about-title pop-item delay-1">About<br>Me</h1>
+        <p class="pronouns pop-item delay-2">H; SHE/HER</p>
+        <p class="bio-text pop-item delay-3">
+          I talk about newjeans a LOT. I love coffe and matcha, also a quiet 2 p.m.
+        </p>
+        <p class="bio-text pop-item delay-4">
+          DNI; homophobes, any religion phobic, zionist
+        </p>
+      </div>
+      <button class="next-btn" id="to-page4" aria-label="Next page">&gt;</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: About Me (Page 2) -->
+  <section class="slide about-slide" id="page4">
+    <div class="card-frame">
+      <img src="slide4.png" alt="About Me Page 2" class="about-bg" />
+      <div class="text-panel">
+        <h1 class="about-title pop-item delay-1">About<br>Me</h1>
+        <p class="pronouns pop-item delay-2">H; SHE/HER</p>
+        <p class="bio-text pop-item delay-3">
+          stanlist; new jeans
+        </p>
+        <p class="bio-text pop-item delay-4">
+          Friends; Minji, Danielle, Hyein, Haerin
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const lockBtn = document.getElementById('lock-btn');
+    const introContainer = document.getElementById('intro-container');
+    const slide2Img = document.getElementById('slide2-img');
+    const swirlSvg = document.getElementById('swirl-svg');
+    const page3 = document.getElementById('page3');
+    const page4 = document.getElementById('page4');
+    const toPage4Btn = document.getElementById('to-page4');
+
+    let isAnimating = false;
+
+    lockBtn.addEventListener('click', () => {
+      if (isAnimating) return;
+      isAnimating = true;
+
+      // Sembunyikan efek glow gembok & tampilkan gambar slide 2
+      lockBtn.style.opacity = '0';
+      lockBtn.style.pointerEvents = 'none';
+      slide2Img.style.opacity = '1';
+
+      // Jalankan 3 tahap animasi swirl/ribbon
+      swirlSvg.classList.add('active');
+
+      // Tahap 1: Filled
+      swirlSvg.classList.add('phase-1');
+
+      setTimeout(() => {
+        // Tahap 2: Lineart only
+        swirlSvg.classList.remove('phase-1');
+        swirlSvg.classList.add('phase-2');
+      }, 750);
+
+      setTimeout(() => {
+        // Tahap 3: Filled
+        swirlSvg.classList.remove('phase-2');
+        swirlSvg.classList.add('phase-3');
+      }, 1700);
+
+      // Masuk ke Halaman 3 secara halus
+      setTimeout(() => {
+        introContainer.classList.add('hidden');
+        document.body.classList.add('unlocked');
+        page3.classList.add('is-visible');
+      }, 2550);
+    });
+
+    // Tombol ">" untuk scroll ke halaman 4
+    toPage4Btn.addEventListener('click', () => {
+      page4.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Observer agar animasi timbul di halaman 4 aktif saat di-scroll ke bawah
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.35 });
+
+    observer.observe(page4);
+  </script>
+</body>
+</html>

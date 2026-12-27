@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>About Me</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --card-radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg);
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(56, 98, 198, 0.14), transparent 65%),
+        var(--bg);
+    }
+
+    /* Main responsive container locked to 3:2 aspect ratio */
+    .stage {
+      position: relative;
+      width: min(100%, 960px);
+      aspect-ratio: 3 / 2;
+      max-height: calc(100dvh - 32px);
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      background: #141722;
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      user-select: none;
+    }
+
+    /* Layered slide images — no scale zoom on ribbon frames so it never stutters */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    /* Instant/crisp layers for the base and ribbon pulse */
+    #s1 {
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    #s3 {
+      /* Base outline ribbon (shown underneath s2 so s2 fades smoothly in/out over it) */
+      z-index: 2;
+    }
+
+    #s2 {
+      /* White glowing ribbon layer — smooth opacity fade creates a silky breathing glow */
+      z-index: 3;
+      transition: opacity 0.55s ease-in-out;
+    }
+
+    #s4 {
+      z-index: 4;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #s5 {
+      z-index: 5;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    /* Smooth silky glow animation for the white ribbon illusion (slide2 <-> slide3 <-> slide2) */
+    @keyframes ribbonGlow {
+      0%   { opacity: 0; }
+      20%  { opacity: 1; }   /* slide2 (white) */
+      50%  { opacity: 0.12; } /* slide3 (outline) */
+      80%  { opacity: 1; }   /* slide2 (white again) */
+      100% { opacity: 1; }
+    }
+
+    #s2.glowing {
+      animation: ribbonGlow 1.9s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+    }
+
+    /* Interactive Hotspots */
+    .hotspot {
+      position: absolute;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      z-index: 20;
+      outline: none;
+      display: none;
+    }
+
+    .hotspot.visible {
+      display: block;
+    }
+
+    /* Centered padlock + "touch" hotspot on Slide 1 (adjusted to match actual image position) */
+    #touchHotspot {
+      left: 52.8%;
+      top: 59.5%;
+      width: 11%;
+      height: 19.5%;
+      transform: translate(-50%, -50%);
+      border-radius: 22px;
+      transition: transform 0.25s ease;
+    }
+
+    #touchHotspot::after {
+      content: "";
+      position: absolute;
+      inset: -4%;
+      border-radius: 26px;
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5);
+      animation: softPulse 2.1s infinite ease-in-out;
+    }
+
+    #touchHotspot:hover,
+    #touchHotspot:active {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    @keyframes softPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45);
+      }
+      70% {
+        box-shadow: 0 0 0 12px rgba(255, 255, 255, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+      }
+    }
+
+    /* "next" hotspot on bottom-right of Slide 4 */
+    #nextHotspot {
+      right: 1%;
+      bottom: 2%;
+      width: 11%;
+      height: 11%;
+      border-radius: 12px;
+      transition: background-color 0.25s ease, transform 0.2s ease;
+    }
+
+    #nextHotspot:hover,
+    #nextHotspot:active {
+      background-color: rgba(255, 255, 255, 0.16);
+      transform: scale(1.04);
+    }
+
+    /* Tap hotspot on Slide 5 to loop back if desired */
+    #replayHotspot {
+      right: 1%;
+      bottom: 2%;
+      width: 14%;
+      height: 12%;
+      border-radius: 12px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .stage {
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage" aria-label="Interactive About Me">
+    <!--
+      Clean layered stack (zero flicker, no "ndut-ndutan"):
+      - s1: slide1.png (cover with padlock & touch)
+      - s3: slide3.png (ribbon outline base)
+      - s2: slide2.png (ribbon white overlay that fades smoothly over s3: white -> outline -> white)
+      - s4: slide4.png (About Me 1 + next)
+      - s5: slide5.png (About Me 2)
+    -->
+    <img id="s1" class="slide active" src="slide1.png" alt="Cover slide" />
+    <img id="s3" class="slide" src="slide3.png" alt="Ribbon outline" />
+    <img id="s2" class="slide" src="slide2.png" alt="Ribbon glowing white" />
+    <img id="s4" class="slide" src="slide4.png" alt="About Me page 1" />
+    <img id="s5" class="slide" src="slide5.png" alt="About Me page 2" />
+
+    <!-- Interactive Hotspots -->
+    <button
+      id="touchHotspot"
+      class="hotspot visible"
+      aria-label="Touch to unlock"
+      title="Touch to unlock"
+    ></button>
+
+    <button
+      id="nextHotspot"
+      class="hotspot"
+      aria-label="Next"
+      title="Next"
+    ></button>
+
+    <button
+      id="replayHotspot"
+      class="hotspot"
+      aria-label="Back to start"
+      title="Back to start"
+    ></button>
+  </div>
+
+  <script>
+    const s1 = document.getElementById("s1");
+    const s2 = document.getElementById("s2");
+    const s3 = document.getElementById("s3");
+    const s4 = document.getElementById("s4");
+    const s5 = document.getElementById("s5");
+
+    const touchHotspot = document.getElementById("touchHotspot");
+    const nextHotspot = document.getElementById("nextHotspot");
+    const replayHotspot = document.getElementById("replayHotspot");
+    const stage = document.getElementById("stage");
+
+    let state = "cover"; // cover | unlocking | about1 | about2
+    let timer = null;
+
+    // Preload all images so transitions are completely smooth
+    ["slide1.png", "slide2.png", "slide3.png", "slide4.png", "slide5.png"].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
+    function clearHotspots() {
+      touchHotspot.classList.remove("visible");
+      nextHotspot.classList.remove("visible");
+      replayHotspot.classList.remove("visible");
+    }
+
+    function playUnlock() {
+      if (state !== "cover") return;
+      state = "unlocking";
+      clearHotspots();
+
+      // Keep slide3 (outline) solid underneath so background never flashes or shifts
+      s3.classList.add("active");
+      s2.classList.remove("glowing");
+
+      // Trigger smooth white -> outline -> white fade animation on slide2
+      void s2.offsetWidth;
+      s2.classList.add("glowing");
+
+      // Fade out slide1 smoothly right as the ribbon glow begins
+      s1.classList.remove("active");
+
+      // After the silky ribbon pulse completes, crossfade smoothly into About Me (slide4)
+      timer = setTimeout(() => {
+        s4.classList.add("active");
+        state = "about1";
+        nextHotspot.classList.add("visible");
+
+        // Clean up underlying layers after fade finishes
+        setTimeout(() => {
+          s2.classList.remove("glowing");
+          s2.style.opacity = "";
+          s3.classList.remove("active");
+        }, 650);
+      }, 1950);
+    }
+
+    function goToAbout2() {
+      if (state !== "about1") return;
+      state = "about2";
+      clearHotspots();
+      s5.classList.add("active");
+      replayHotspot.classList.add("visible");
+    }
+
+    function resetToCover() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      state = "cover";
+      clearHotspots();
+      s2.classList.remove("glowing");
+      s3.classList.remove("active");
+      s4.classList.remove("active");
+      s5.classList.remove("active");
+      s1.classList.add("active");
+      touchHotspot.classList.add("visible");
+    }
+
+    // Click handlers
+    touchHotspot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playUnlock();
+    });
+
+    nextHotspot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToAbout2();
+    });
+
+    replayHotspot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetToCover();
+    });
+
+    // Optional: tapping stage on cover/about1 also advances smoothly
+    stage.addEventListener("click", () => {
+      if (state === "cover") playUnlock();
+      else if (state === "about1") goToAbout2();
+    });
+
+    // Keyboard support for desktop
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        if (state === "cover") playUnlock();
+        else if (state === "about1") goToAbout2();
+        else if (state === "about2") resetToCover();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (state === "about2") {
+          state = "about1";
+          clearHotspots();
+          s5.classList.remove("active");
+          nextHotspot.classList.add("visible");
+        } else if (state === "about1") {
+          resetToCover();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
